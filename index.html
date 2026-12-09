@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Till You Drop</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="A two-part shopping list app. On the Shopping List tab you tap + to add regular grocery items, grouped by Wet Market, 1st Floor and 2nd Floor, to the cart. On the Shopping Cart tab you mark each item Bought with a green tick or Unavailable with a red cross. Bright market-stall colours with a date picker and a refresh button to start a new trip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful, practical, one-handed use in a busy market
+   IDEA: a stall-front grocery chit, colour-coded by floor
+   PICTURE: the working list itself, with drawn list and cart icons on the tabs
+   COLOUR and TYPE: tomato-red awning, white ground, blue/green/violet floor codes; Fredoka + Nunito
+   LAYOUT: one column up to 720px, sticky tabs, big tap rows */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16181c);--card:light-dark(#ffffff,#1f2228);--soft:light-dark(#f4f1ee,#262a31);
+--ink:light-dark(#1d1b19,#f2efe9);--mute:light-dark(#6d655e,#a9a39b);--line:light-dark(#e7e1db,#33373f);
+--red:#e0442f;--redd:light-dark(#c5361f,#ff6a52);--ok:light-dark(#1f9a4f,#3ccf74);--no:light-dark(#d6332a,#ff5d52);
+--wet:light-dark(#1e6fb8,#5aa9ee);--f1:light-dark(#2b8a44,#58c27a);--f2:light-dark(#7b46b5,#b88cf0);--sun:#f4b52f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(3vw,12px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.top .wrap{padding-top:22px;padding-bottom:30px;display:flex;align-items:center;gap:14px}
+.top h1{font:700 clamp(32px,7vw,48px)/1.05 Fredoka,Nunito,sans-serif;margin:0;letter-spacing:.2px;text-wrap:balance}
+.top p{margin:4px 0 0;opacity:.9;font-weight:600}
+.top svg.bag{width:clamp(60px,14vw,92px);height:auto;flex:none}
+.awning{display:block;width:100%;height:16px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <svg class="bag" viewBox="0 0 90 90" aria-hidden="true">
+      <ellipse cx="45" cy="84" rx="30" ry="4" fill="#000" opacity=".18"/>
+      <path d="M33 30v-6a12 12 0 0 1 24 0v6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M18 30h54l-5 52H23z" fill="#fff"/>
+      <path d="M18 30h54l-1 10H19z" fill="#f4b52f"/>
+      <circle cx="36" cy="27" r="9" fill="#2b8a44"/><path d="M36 18c3-5 8-5 10-4-2 4-6 6-10 4z" fill="#7fd36b"/>
+      <rect x="47" y="14" width="10" height="22" rx="4" fill="#ff8a3d" transform="rotate(14 52 25)"/>
+      <path d="M33 56l8 8 16-17" fill="none" stroke="#e0442f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <h1>Shop Till You Drop</h1>
+      <p>Wet market &amp; supermarket list</p>
+    </div>
+  </div>
+  <svg class="awning" viewBox="0 0 720 16" preserveAspectRatio="none" aria-hidden="true">
+    <defs><pattern id="aw" width="40" height="16" patternUnits="userSpaceOnUse"><path d="M0 0h40v4a10 10 0 0 1-20 0 10 10 0 0 1-20 0z" fill="var(--bg)"/></pattern></defs>
+    <rect width="720" height="16" fill="url(#aw)"/>
+  </svg>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px;padding-bottom:10px}
+.tab{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);font:600 18px/1.1 Fredoka,Nunito,sans-serif;padding:6px 10px;position:relative}
+.tab svg{width:34px;height:34px;flex:none;color:var(--ink)}
+.tab[aria-selected=true]{border-color:var(--red);background:var(--red);color:#fff}
+.tab[aria-selected=true] svg{color:#fff}
+.badge{position:absolute;top:-7px;right:-5px;background:var(--sun);color:#3a2700;font:800 13px/1 Nunito,sans-serif;border-radius:20px;padding:4px 8px;min-width:24px}
+.badge:empty{display:none}
+@media(max-width:420px){.tab{font-size:16px;gap:6px}.tab svg{width:28px;height:28px}}
+</style>
+<nav class="tabs" role="tablist" aria-label="Views">
+  <div class="wrap">
+    <button class="tab" role="tab" id="t-list" aria-controls="p-list" aria-selected="true" data-act="tab" data-v="list">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="7" width="30" height="37" rx="4" fill="#fff" stroke="currentColor" stroke-width="2.5"/><rect x="17" y="3.5" width="14" height="7" rx="2" fill="#f4b52f" stroke="currentColor" stroke-width="2.5"/><path d="M14.5 19l2.5 2.5 4.5-4.5M14.5 28l2.5 2.5 4.5-4.5" fill="none" stroke="#1f9a4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.5 19.5h8M25.5 28.5h8M14.5 37h19" stroke="#1d1b19" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>Shopping List</span>
+    </button>
+    <button class="tab" role="tab" id="t-cart" aria-controls="p-cart" aria-selected="false" data-act="tab" data-v="cart">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="12" r="5" fill="#e0442f"/><path d="M27 15l5-9 5 3-4 8z" fill="#2b8a44"/><path d="M14.5 17h28.5l-4.5 15h-20z" fill="#f4b52f"/><path d="M3.5 8h6l5.5 24h23.5l4.5-15H13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="39.5" r="3.6" fill="currentColor"/><circle cx="35" cy="39.5" r="3.6" fill="currentColor"/></svg>
+      <span>Shopping Cart</span><span class="badge" id="badge"></span>
+    </button>
+  </div>
+</nav>
+
+<style>
+main{padding:16px 0 90px}
+.dbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;background:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.dbar label{font-weight:800}
+.dbar input[type=date]{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}
+.dshow{font:600 18px/1.2 Fredoka,Nunito,sans-serif;color:var(--redd);white-space:nowrap}
+.dshow.none{color:var(--mute);font:italic 600 15px Nunito,sans-serif}
+.refresh{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--redd);background:var(--card);color:var(--redd);font-weight:800}
+.refresh svg{width:18px;height:18px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.jump button{min-height:40px;padding:4px 14px;border-radius:20px;border:0;background:var(--soft);font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.jump i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 4px;color:var(--mute);font-size:14px}
+.ghost{min-height:40px;padding:4px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.ghost[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+</style>
+<main class="wrap">
+<section id="p-list" role="tabpanel" aria-labelledby="t-list">
+  <div class="dbar">
+    <label for="date">Shopping date</label>
+    <input type="date" id="date">
+    <span class="dshow none" id="dshow">No date set</span>
+    <button class="refresh" data-act="refresh" title="Clear date, ticks and cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Refresh
+    </button>
+  </div>
+  <div class="tools">
+    <div class="jump" id="jl"></div>
+    <button class="ghost" id="edit" data-act="edit" aria-pressed="false">Edit items</button>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section id="p-cart" role="tabpanel" aria-labelledby="t-cart" hidden>
+  <div class="dbar"><label>Shopping date</label><span class="dshow none" id="cdate">No date set</span><span id="sum" style="margin-left:auto;color:var(--mute);font-weight:700"></span></div>
+  <div class="jump" id="jc"></div>
+  <div id="cart"></div>
+</section>
+</main>
+
+<style>
+.sec{margin:18px 0 8px;scroll-margin-top:90px}
+.sec h2{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;padding:8px 14px;border-radius:12px;background:var(--c);color:#fff;font:600 21px/1.2 Fredoka,Nunito,sans-serif}
+.sec h2 small{font:700 14px Nunito,sans-serif;opacity:.92;white-space:nowrap}
+.sec ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.sec li+li{border-top:1px solid var(--line)}
+.row{width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 10px 6px 16px;border:0;background:none;text-align:left}
+.row:hover{background:var(--soft)}
+.nm{flex:1;font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.pk{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:2.5px solid var(--c);color:var(--c);transition:background .15s,transform .15s}
+.pk svg{width:20px;height:20px}
+.row.on .pk{background:var(--ok);border-color:var(--ok);color:#fff;transform:scale(1.06)}
+.row.on .nm{color:var(--mute)}
+.ed{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px 6px 16px}
+.del{flex:none;width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--no);display:grid;place-items:center}
+.del svg{width:18px;height:18px}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{flex:1;min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
+.add button{min-height:46px;padding:6px 16px;border-radius:10px;border:0;background:var(--c);color:#fff;font-weight:800}
+.msg{color:var(--no);font-size:14px;font-weight:700;margin-top:4px;min-height:1em}
+.crow{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 10px 8px 12px;flex-wrap:wrap}
+.mk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line)}
+.mk svg{width:18px;height:18px}
+.crow.bought .mk{background:var(--ok);border:0;color:#fff}
+.crow.na .mk{background:var(--no);border:0;color:#fff}
+.crow.na .nm{text-decoration:line-through;color:var(--mute)}
+.seg{display:flex;gap:6px;margin-left:auto}
+.seg button{min-height:42px;padding:4px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px;white-space:nowrap}
+.seg .b[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg .u[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#fff}
+.empty{text-align:center;padding:40px 16px;color:var(--mute);background:var(--soft);border-radius:16px;margin-top:16px}
+.empty svg{width:90px;height:90px;display:block;margin:0 auto 10px}
+.empty b{display:block;color:var(--ink);font:600 20px Fredoka,Nunito,sans-serif;margin-bottom:4px}
+@media(max-width:480px){.crow .nm{flex-basis:calc(100% - 44px)}.seg{width:100%;margin-left:40px}.seg button{flex:1}}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px #0004;transition:transform .25s;max-width:calc(100% - 24px);z-index:9}
+.toast.show{transform:translate(-50%,0)}
+.toast button{min-height:40px;padding:4px 14px;border-radius:10px;border:0;background:var(--sun);color:#3a2700;font-weight:800}
+.sync{color:var(--mute);font-size:13px;text-align:center;margin-top:28px}
+</style>
+<div class="wrap"><p class="sync" id="sync">Saved on this device</p></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button data-act="undo">Undo</button></div>
+
+<script>
+{
+const SECS=[{k:"wet",n:"Wet Market",c:"var(--wet)"},{k:"f1",n:"1st Floor",c:"var(--f1)"},{k:"f2",n:"2nd Floor",c:"var(--f2)"}];
+const DEF={
+wet:["Chicken Feet","Fish (Filet)","Fish (whole)","Pork Belly","Pork Chops","Pork Minced","Pork Ribs","Pork Stomach","Prawns","Squid"],
+f1:["Bread","Carrot","Cashew Nut","Chicken Boneless","Chicken Drumstick","Chicken Stock Broth","Chicken Stock Cubes","Chicken Wings","Chicken Whole","Dishwashing Liquid","Dried Prawns","Eggs","Fresh Milk","Fruits","Golden Mushroom","Lamb Chops","Linguine","Lotus Root","Luncheon Meat","Vegetables","Winter Melon"],
+f2:["Air Freshener","Anlene Milk","Barley","Bee Hoon","Bleach","Bread Crumbs","Chilli Sauce","Dove Soap","Dove Shampoo","Hand Soap","Ketchup","Laundry Powder","Light Sauce","Mee Sua","Mosquito Coil","Oil--Cooking","Oil--Olive","Olive Preserved","Oyster Sauce","Pasta Sauce Tomato","Pasta Sauce White","Peanuts--Raw","Peanuts--Canned","Rice--Brown","Rice--Glutinous","Rice--White","Rock Sugar","Softlan Fabric Softener","Salt","Soybean","Soybean Paste","Spaghetti","Stewed Pork Can","Sugar","Swiss Chocobits","Tang Hoon","Toothpaste","Tuna Canned"]};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const defaults=()=>{const items={};for(const s of SECS)items[s.k]=DEF[s.k].map(n=>({id:s.k+"-"+slug(n),n}));return{v:1,items,date:"",picked:{},status:{}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const I={plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+tick:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+cross:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>'};
+const $=id=>document.getElementById(id);
+const LS="shop-till-you-drop-v1";
+
+function valid(o){return o&&typeof o==="object"&&o.items&&SECS.every(s=>Array.isArray(o.items[s.k]))}
+let state=defaults();
+try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(valid(o))state={...defaults(),...o,picked:o.picked||{},status:o.status||{}}}catch(e){}
+let view="list",editing=false,undoSnap=null,toastT=0;
+try{view=localStorage.getItem(LS+"-view")==="cart"?"cart":"list"}catch(e){}
+
+function fmtDate(v){if(!v)return"";const[y,m,d]=v.split("-").map(Number);if(!y||!m||!d)return"";return new Date(y,m-1,d).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}
+function allItems(){return SECS.flatMap(s=>state.items[s.k])}
+
+function renderList(){
+  $("list").innerHTML=SECS.map(s=>{
+    const its=state.items[s.k],n=its.filter(i=>state.picked[i.id]).length;
+    const rows=its.map(i=>editing
+      ?`<li class="ed"><span class="nm">${esc(i.n)}</span><button class="del" data-act="del" data-id="${esc(i.id)}" aria-label="Delete ${esc(i.n)}">${I.cross}</button></li>`
+      :`<li><button class="row${state.picked[i.id]?" on":""}" data-act="pick" data-id="${esc(i.id)}" aria-pressed="${!!state.picked[i.id]}"><span class="nm">${esc(i.n)}</span><span class="pk">${state.picked[i.id]?I.tick:I.plus}</span></button></li>`).join("");
+    return `<section class="sec" id="L-${s.k}" style="--c:${s.c}"><h2><span>${s.n}</span><small>${n} of ${its.length} in cart</small></h2>
+      ${its.length?`<ul>${rows}</ul>`:`<p class="empty" style="padding:16px">No items yet.</p>`}
+      ${editing?`<form class="add" data-sec="${s.k}"><input id="add-${s.k}" placeholder="Add to ${s.n}" maxlength="40" autocomplete="off" aria-label="New item for ${s.n}"><button>Add</button></form><div class="msg" id="msg-${s.k}"></div>`:""}</section>`}).join("");
+}
+function renderCart(){
+  const picked=allItems().filter(i=>state.picked[i.id]);
+  if(!picked.length){$("cart").innerHTML=`<div class="empty"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14.5 17h28.5l-4.5 15h-20z" fill="var(--soft)"/><path d="M3.5 8h6l5.5 24h23.5l4.5-15H13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="39.5" r="3.4" fill="currentColor"/><circle cx="35" cy="39.5" r="3.4" fill="currentColor"/></svg><b>Your cart is empty</b>Tap + next to items on the Shopping List to add them here.</div>`;return}
+  $("cart").innerHTML=SECS.map(s=>{
+    const its=state.items[s.k].filter(i=>state.picked[i.id]);if(!its.length)return"";
+    const got=its.filter(i=>state.status[i.id]==="bought").length;
+    return `<section class="sec" id="C-${s.k}" style="--c:${s.c}"><h2><span>${s.n}</span><small>${got} of ${its.length} bought</small></h2><ul>${its.map(i=>{const st=state.status[i.id]||"";const id=esc(i.id);
+      return `<li class="crow ${st}"><span class="mk" aria-label="${st==="bought"?"Bought":st==="na"?"Unavailable":"Not yet"}">${st==="bought"?I.tick:st==="na"?I.cross:""}</span><span class="nm">${esc(i.n)}</span><div class="seg"><button class="b" data-act="bought" data-id="${id}" aria-pressed="${st==="bought"}">Bought</button><button class="u" data-act="na" data-id="${id}" aria-pressed="${st==="na"}">Unavailable</button></div></li>`}).join("")}</ul></section>`}).join("");
+}
+function render(){
+  const ds=fmtDate(state.date);
+  $("date").value=state.date||"";
+  for(const el of[$("dshow"),$("cdate")]){el.textContent=ds||"No date set";el.classList.toggle("none",!ds)}
+  const picked=allItems().filter(i=>state.picked[i.id]);
+  const b=picked.filter(i=>state.status[i.id]==="bought").length,u=picked.filter(i=>state.status[i.id]==="na").length;
+  $("badge").textContent=picked.length||"";
+  $("sum").textContent=picked.length?`${b} bought · ${u} unavailable · ${picked.length-b-u} to go`:"";
+  $("t-list").setAttribute("aria-selected",view==="list");$("t-cart").setAttribute("aria-selected",view==="cart");
+  $("p-list").hidden=view!=="list";$("p-cart").hidden=view!=="cart";
+  $("edit").setAttribute("aria-pressed",editing);$("edit").textContent=editing?"Done editing":"Edit items";
+  const chips=(p)=>SECS.map(s=>`<button data-act="jump" data-to="${p}-${s.k}" style="--c:${s.c}"><i></i>${s.n}</button>`).join("");
+  $("jl").innerHTML=chips("L");
+  $("jc").innerHTML=picked.length?SECS.filter(s=>state.items[s.k].some(i=>state.picked[i.id])).map(s=>`<button data-act="jump" data-to="C-${s.k}" style="--c:${s.c}"><i></i>${s.n}</button>`).join(""):"";
+  renderList();renderCart();
+}
+
+/* ---------- saving: this device + your Claude account ---------- */
+let ref=null,ready=false,saveT=0,lastSent="";
+function save(){
+  try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}
+  if(!ref||!ready)return;
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{saveT=0;const json=JSON.stringify(state);if(json===lastSent)return;lastSent=json;
+    ref.set({json,at:Date.now()}).then(()=>{$("sync").textContent="Saved to your account"}).catch(()=>{$("sync").textContent="Saved on this device only"})},500);
+}
+(async()=>{try{
+  const db=await claude.use("db"),usr=await claude.use("user");if(!db||!usr)return;
+  const id=await usr.id();if(!id)return;
+  ref=db.collection("data/users/"+id).doc("shop");
+  $("sync").textContent="Syncing…";
+  const t=setTimeout(()=>{if(!ready)$("sync").textContent="Saved on this device"},10000);
+  ref.onSnapshot(snap=>{
+    const md=snap.metadata||{};
+    if(md.hasPendingWrites||saveT)return;
+    if(!snap.exists){if(md.fromCache)return;clearTimeout(t);ready=true;$("sync").textContent="Saved to your account";return}
+    clearTimeout(t);ready=true;
+    try{const o=JSON.parse(snap.data().json);if(valid(o)){const j=JSON.stringify(o);if(j!==JSON.stringify(state)){state={...defaults(),...o};lastSent=j;try{localStorage.setItem(LS,j)}catch(e){}render()}}}catch(e){}
+    $("sync").textContent="Saved to your account";
+  },()=>{clearTimeout(t);$("sync").textContent="Saved on this device"});
+}catch(e){}})();
+
+function toast(msg){$("tmsg").textContent=msg;$("toast").classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").classList.remove("show");undoSnap=null},7000)}
+function change(fn){fn();save();render()}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const act=b.dataset.act,id=b.dataset.id;
+  if(act==="tab"){view=b.dataset.v;try{localStorage.setItem(LS+"-view",view)}catch(_){}render();window.scrollTo({top:0});return}
+  if(act==="jump"){const el=$(b.dataset.to);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(act==="edit"){editing=!editing;render();return}
+  if(act==="pick")return change(()=>{if(state.picked[id]){delete state.picked[id];delete state.status[id]}else state.picked[id]=true});
+  if(act==="bought"||act==="na")return change(()=>{if(state.status[id]===act)delete state.status[id];else state.status[id]=act});
+  if(act==="del")return change(()=>{for(const s of SECS)state.items[s.k]=state.items[s.k].filter(i=>i.id!==id);delete state.picked[id];delete state.status[id]});
+  if(act==="refresh"){undoSnap={date:state.date,picked:{...state.picked},status:{...state.status}};
+    change(()=>{state.date="";state.picked={};state.status={}});toast("Date, ticks and cart cleared");return}
+  if(act==="undo"){if(undoSnap){const u=undoSnap;undoSnap=null;change(()=>{Object.assign(state,u)})}$("toast").classList.remove("show");return}
+});
+document.addEventListener("submit",e=>{
+  const f=e.target.closest("form.add");if(!f)return;e.preventDefault();
+  const k=f.dataset.sec,inp=f.querySelector("input"),n=inp.value.trim().replace(/\s+/g," ");if(!n)return;
+  if(state.items[k].some(i=>i.n.toLowerCase()===n.toLowerCase())){$("msg-"+k).textContent=`“${n}” is already on this list.`;return}
+  change(()=>{const it={id:k+"-u"+Date.now().toString(36),n};const arr=state.items[k];let at=arr.findIndex(i=>i.n.localeCompare(n,undefined,{sensitivity:"base"})>0);if(at<0)at=arr.length;arr.splice(at,0,it)});
+  const ni=$("add-"+k);if(ni)ni.focus();
+});
+$("date").addEventListener("change",e=>change(()=>{state.date=e.target.value}));
+
+render();
+}
+</script>
+</body>
+</html>
