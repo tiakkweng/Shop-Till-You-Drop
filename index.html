@@ -238,9 +238,8 @@ function save(){
     ref.set({json,at:Date.now()}).then(()=>{$("sync").textContent="Saved to your account"}).catch(()=>{$("sync").textContent="Saved on this device only"})},500);
 }
 (async()=>{try{
-  const db=await claude.use("db"),usr=await claude.use("user");if(!db||!usr)return;
-  const id=await usr.id();if(!id)return;
-  ref=db.collection("data/users/"+id).doc("shop");
+const db=await claude.use("db");if(!db)return;
+ref=db.doc("lists/shop");
   $("sync").textContent="Syncing…";
   const t=setTimeout(()=>{if(!ready)$("sync").textContent="Saved on this device"},10000);
   ref.onSnapshot(snap=>{
