@@ -124,7 +124,7 @@ main{padding:16px 0 90px}
 .sec h2 small{font:700 14px Nunito,sans-serif;opacity:.92;white-space:nowrap}
 .sec ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .sec li+li{border-top:1px solid var(--line)}
-.row{width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 10px 6px 16px;border:0;background:none;text-align:left}
+.row{width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 16px 6px 10px;border:0;background:none;text-align:left}
 .row:hover{background:var(--soft)}
 .nm{flex:1;font-weight:700;font-size:17px;overflow-wrap:anywhere}
 .pk{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:2.5px solid var(--c);color:var(--c);transition:background .15s,transform .15s}
@@ -206,7 +206,7 @@ function renderList(){
     const its=state.items[s.k],n=its.filter(i=>state.picked[i.id]).length;
     const rows=its.map(i=>editing
       ?`<li class="ed"><span class="nm">${esc(i.n)}</span><button class="del" data-act="del" data-id="${esc(i.id)}" aria-label="Delete ${esc(i.n)}">${I.cross}</button></li>`
-      :`<li><button class="row${state.picked[i.id]?" on":""}" data-act="pick" data-id="${esc(i.id)}" aria-pressed="${!!state.picked[i.id]}"><span class="nm">${esc(i.n)}</span><span class="pk">${state.picked[i.id]?I.tick:I.plus}</span></button></li>`).join("");
+      :`<li><button class="row${state.picked[i.id]?" on":""}" data-act="pick" data-id="${esc(i.id)}" aria-pressed="${!!state.picked[i.id]}"><span class="pk">${state.picked[i.id]?I.tick:I.plus}</span><span class="nm">${esc(i.n)}</span></button></li>`).join("");
     return `<section class="sec" id="L-${s.k}" style="--c:${s.c}"><h2><span>${s.n}</span><small>${n} of ${its.length} in cart</small></h2>
       ${its.length?`<ul>${rows}</ul>`:`<p class="empty" style="padding:16px">No items yet.</p>`}
       ${editing?`<form class="add" data-sec="${s.k}"><input id="add-${s.k}" placeholder="Add to ${s.n}" maxlength="40" autocomplete="off" aria-label="New item for ${s.n}"><button>Add</button></form><div class="msg" id="msg-${s.k}"></div>`:""}</section>`}).join("");
